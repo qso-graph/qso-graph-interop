@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # QGI-SPEC-001: the QG Interop specification
 
-**Status: draft 0.2.0, 2026-11-16.** The core, WSJT-X, N1MM and fldigi mappings, schema and conformance
+**Status: draft 0.3.0, 2027-01-01.** The core, WSJT-X, N1MM and fldigi mappings, schema and conformance
 vectors are specified. Annex G defines offline PSK Reporter MQTT revision 1; Annex H defines PSK Reporter IPFIX revision 1; Annex D defines the dated N1MM
 profile and Annex I defines event carriage and its vectors; all six families are planned for the first
 release. Reference implementation alignment and real-peer interoperability remain separate work.
@@ -63,7 +63,7 @@ cite it. The words MUST, MUST NOT, SHOULD and MAY are used as RFC 2119 defines t
 
 | ID | Requirement | Verify |
 |---|---|---|
-| `QGI-MOD-0001` | **Envelope.** An event MUST contain `spec` (version string; `0.2.0` here), `family` (registered name), `mapping` (positive annex revision), `kind` (string), `context` (object) and `fields` (object). | Test |
+| `QGI-MOD-0001` | **Envelope.** An event MUST contain `spec` (version string; `0.3.0` here), `family` (registered name), `mapping` (positive annex revision), `kind` (string), `context` (object) and `fields` (object). | Test |
 | `QGI-MOD-0002` | **Context.** `context` MUST contain observer-supplied `direction` (`from_application`, `to_application`, `unknown`) and `exchange` (`notification`, `request`, `response`, `unknown`); observer-supplied `source_id`, `target_id` and `correlation_id` are optional text. An observer without that knowledge MUST supply `unknown` for each enum; a codec MUST preserve the supplied context without inferring identities or exchange roles from the message. | Test |
 | `QGI-MOD-0003` | **Kinds.** The registered kinds are `decode`, `radio_state`, `qso_logged`, `qso_changed`, `qso_deleted`, `spot`, `receiver_information`, `score`, `control`, `result`, `notification`, `lifecycle`, `ambiguous` and `native`. | Test |
 | `QGI-MOD-0004` | **Common fields.** A codec MUST map fields according to Annex A and its family annex, without inventing values or deriving them from free text; a native field that is absent MUST leave its common member absent. The representability exceptions are `QGI-MOD-0006` and `QGI-MOD-0013`. | Test |
@@ -216,8 +216,8 @@ adds event carriage using the existing datagram and stream classes. Annex letter
 
 | ID | Requirement | Verify |
 |---|---|---|
-| `QGI-WSJ-0001` | **WSJT-X** (`wsjtx`) MUST follow [Annex B](annex-b-wsjtx.md), mapping revision 1, for message types 0–16 and schemas 1–3 at released source `v3.0.2`. | Test |
-| `QGI-WSJ-0002` | **Provisional family mappings.** A `wsjtx` mapping revision MAY be built from WSJT-X pre-release source only when its annex marks it **provisional** and names the exact tag and tarball SHA-256, or from a proposed upstream change pinned by repository, full commit and patch SHA-256. A QG Interop pre-release whose version is exactly `X.Y.Z-beta.N` (N is a positive decimal integer without leading zeros) MAY ship provisional mappings only when the CHANGELOG section for that exact version lists every provisional mapping with its pin in the format Annex B.8 defines. Any other version MUST NOT ship with a provisional mapping. At the general WSJT-X release, the mapping MUST be checked and re-pinned to that release's source and the provisional mark removed; if the proposal changes or is rejected, the mapping MUST follow WSJT-X. The reserved marker is defined in Annex B.8 and enforced by `scripts/release_check.py`; the release gate applies to every family annex and catalog. | Test |
+| `QGI-WSJ-0001` | **WSJT-X** (`wsjtx`) MUST follow [Annex B](annex-b-wsjtx.md), mapping revisions 1–3: revision 1 covers types 0–16 and schemas 1–3 at released source `v3.0.2` (tarball SHA-256 `8483a851bcb6455f5787de87b89efdf90e928842debde036e287e93e7f3837bd`); revision 2 adds types 17–18 and revision 3 adds type 19, both at published source `v3.3.0-beta16` (tarball SHA-256 `5d562341bc3d0ccc2a06e56ed67e7e3f95b588facc0d9dd86a09e1a8ecf8a1c6`), accepted in B.9 under `QGI-WSJ-0002`. | Test |
+| `QGI-WSJ-0002` | **Provisional family mappings.** A `wsjtx` mapping revision MAY be built from WSJT-X pre-release source only when its annex marks it **provisional** and names the exact tag and tarball SHA-256, or from a proposed upstream change pinned by repository, full commit and patch SHA-256. The maintainer MAY instead accept a **published** upstream pre-release as a final pin; the annex MUST then name the exact tag, commit and tarball SHA-256, who accepted it, the date and the reason, and it is not provisional. A proposed change cannot be accepted this way. A QG Interop pre-release whose version is exactly `X.Y.Z-beta.N` (N is a positive decimal integer without leading zeros) MAY ship provisional mappings only when the CHANGELOG section for that exact version lists every provisional mapping with its pin in the B.8 format. Any other version MUST NOT ship with a provisional mapping. At the general WSJT-X release, every mapping built from pre-release source, provisional or accepted, MUST be checked against that release's source and re-pinned, and any provisional mark removed; if a layout differs, a new mapping revision MUST follow WSJT-X; if the proposal changes or is rejected, the mapping MUST follow WSJT-X. The reserved marker is defined in Annex B.8 and enforced by `scripts/release_check.py`; the release gate applies to every family annex and catalog. | Test |
 | `QGI-N1M-0001` | **N1MM Logger+** (`n1mm`) MUST follow Annex D, mapping revision 1, for the dated External UDP Broadcasts appendix and example layouts, including inbound `radio_setfrequency` and `Spectrum`. | Test |
 | `QGI-FLD-0001` | **fldigi** (`fldigi`) MUST follow Annex E, mapping revision 1, pinned to released `4.2.13`; actual method availability is caller-supplied, never inferred from a version label. | Test |
 
@@ -320,10 +320,10 @@ applicable codec and consumer checks establish those properties. Common-field sc
 recognized official families; a third-party family publishes its profile constraints with its vectors.
 
 - **A.** [Common fields](annex-a-fields.md).
-- **B.** [WSJT-X mapping, revision 1](annex-b-wsjtx.md).
+- **B.** [WSJT-X mapping, revisions 1–3](annex-b-wsjtx.md).
 - **D.** [N1MM Logger+ mapping, revision 1](annex-d-n1mm.md).
 - **E.** [fldigi](annex-e-fldigi.md).
-- **F.** [JSON Schema 2020-12](schema/qgi-event-0.2.0.schema.json).
+- **F.** [JSON Schema 2020-12](schema/qgi-event-0.3.0.schema.json).
 
 - **G.** [PSK Reporter MQTT revision 1](annex-g-pskreporter-mqtt.md).
 - **H.** [PSK Reporter IPFIX revision 1](annex-h-pskreporter-ipfix.md).
@@ -338,6 +338,12 @@ profile. Annex G records capture-only MQTT evidence and its source limitations.
 Profiles and vectors do not establish live-peer conformance.
 
 ## Version history
+
+### 0.3.0 (2027-01-01)
+
+- Added WSJT-X mapping revision 2 (types 17 and 18, InhibitStatus and TxInhibit) and revision 3 (type 19, JTTYText), pinned to published WSJT-X `v3.3.0-beta16`, with their `decode` and `radio_state` fields, vectors and captured evidence. Revision 1 is unchanged.
+
+- `QGI-WSJ-0002`: the maintainer may accept a published upstream pre-release as a final pin, recorded in the annex. Provisional mappings still ship only in betas.
 
 ### 0.2.0 (2026-11-16)
 

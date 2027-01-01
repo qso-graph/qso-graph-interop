@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-# Annex B: WSJT-X, mapping revision 1
+# Annex B: WSJT-X, mapping revisions 1–3
 
-This annex is normative for family `wsjtx`, specification `0.2.0`. Its pin is
+This annex is normative for family `wsjtx`, specification `0.3.0`. Revision 1 remains unchanged for types 0–16. Revision 2 adds types 17–18 and revision 3 adds type 19 only; both are pinned to WSJT-X `v3.3.0-beta16` in B.9, with the JTTY evidence. The revision 1 pin is
 [WSJT-X v3.0.2, NetworkMessage.hpp](https://github.com/WSJTX/wsjtx/blob/v3.0.2/Network/NetworkMessage.hpp),
 commit `ccdfaf3c1c109010d15399674ce278167cfde848`, SHA-256
 `fd73b7f92fc0f66ea8f12a147b59a6072408c24656735d59df772dc55a5eeb62`.
 [Protocol evidence](../docs/PROTOCOL.md) records the matching 2.7.0 definition and the pinned
-stream-format evidence for date/time, time zones and colors. Header line references below use
+stream-format evidence for date/time, time zones and colors. The `v3.0.2` tarball SHA-256 is `8483a851bcb6455f5787de87b89efdf90e928842debde036e287e93e7f3837bd`. Header line references below use
 this exact file. The source defines layouts; the requirements here define their common mapping.
 
 ## B.1 Framing, limits and outcomes
@@ -15,10 +15,10 @@ this exact file. The source defines layouts; the requirements here define their 
 |---|---|---|
 | `QGI-WSJ-0010` | A codec MUST read the header in order: magic `u32` `0xadbccbda`, schema `u32`, type `u32`, ID `utf8`; all multibyte values are big endian (header lines 8–51). | Test |
 | `QGI-WSJ-0011` | A codec MUST reject a datagram longer than 65,507 bytes as `oversized` before reading it. | Test |
-| `QGI-WSJ-0012` | A codec MUST reject a non-null ID length greater than 256 bytes, or any other non-null declared text length greater than 65,507 bytes, as `oversized` before allocation. | Test |
+| `QGI-WSJ-0012` | A codec MUST reject a non-null ID length greater than 256 bytes (1,024 for type 18), or any other non-null declared text length greater than 65,507 bytes, as `oversized` before allocation. | Test |
 | `QGI-WSJ-0013` | Schema 0 MUST return `unsupported_version`; schemas 1–3 MUST use the layouts below; a schema greater than 3 MUST return `future_version` immediately after the eight-byte magic/schema prefix, without reading type or ID. | Test |
 | `QGI-WSJ-0014` | An unknown type in a supported schema MUST return `unknown_type` immediately after its four-byte type, without reading ID or body. | Test |
-| `QGI-WSJ-0015` | A successful event MUST use `family: "wsjtx"`, `mapping: 1`, `native_version` equal to the schema's decimal string, `wire_id` equal to the decoded ID (including null), and `native.format: "wsjtx_datagram"`. | Test |
+| `QGI-WSJ-0015` | A successful event MUST use `family: "wsjtx"`, `mapping: 1` for types 0–16 `mapping: 2` for types 17–18 or `mapping: 3` for type 19, `native_version` equal to the schema's decimal string, `wire_id` equal to the decoded ID (including null), and `native.format: "wsjtx_datagram"`. | Test |
 | `QGI-WSJ-0016` | A codec MUST parse each known optional suffix only if bytes remain, preserve its absence by omission, and report `truncated` if a begun field lacks bytes; bytes after all known fields MUST remain in `native.data` as extensions. | Test |
 | `QGI-WSJ-0017` | Within a field, a decoder MUST check its declared resource bound, structural encoding, byte availability and semantic discriminator in that order; wrong magic is `malformed`, an odd non-null QString byte count is `malformed`, and a time-spec byte outside 0–3 is `invalid_value`. | Test |
 | `QGI-WSJ-0018` | Every non-null length MUST fit the remaining input before allocation; absence of those bytes is `truncated`. | Test |
@@ -78,7 +78,7 @@ no conversion to another color space occurs.
 | `QGI-WSJ-0025` | A valid QTime MUST map to `time_of_day` using exactly three fractional digits; a QDateTime resolving without host data MUST map to `instant` using exactly three fractional digits, otherwise the common time MUST be absent. | Test |
 | `QGI-WSJ-0026` | Status frequency tolerance and T/R period equal to `0xffffffff` MUST leave their common members absent (not applicable); Configure MUST retain those integers because its sentinels are command arguments. | Test |
 | `QGI-WSJ-0027` | LoggedADIF MUST map only its verbatim ADIF text, without parsing tags into other common members; WSPRDecode MUST NOT synthesize a mode, and Decode MUST NOT extract call or grid from its text. | Test |
-| `QGI-WSJ-0028` | **Radio.** For types 1, 2, 5, 10 and 12, `fields.radio.instance` MUST equal the header client ID using the same text representation as `wire_id`, including null or empty; `radio.number` MUST be absent. The client ID labels the one-radio WSJT-X instance (including the program's `--rig-name` instance label), never sender identity. It MUST NOT fill `source_id`. Types with no common radio-bearing kind MUST NOT invent a radio field. | Test |
+| `QGI-WSJ-0028` | **Radio.** For types 1, 2, 5, 10, 12, 17 and 19, `fields.radio.instance` MUST equal the header client ID using the same text representation as `wire_id`, including null or empty; `radio.number` MUST be absent. The client ID labels the one-radio WSJT-X instance (including the program's `--rig-name` instance label), never sender identity. It MUST NOT fill `source_id`. Types with no common radio-bearing kind MUST NOT invent a radio field. | Test |
 | `QGI-WSJ-0029` | **Side effects.** The WSJT-X effects listed below are the family-defined meanings for `QGI-MOD-0022`; callers MUST NOT equate `fields.text` with guaranteed on-air content. Mapping and encoding MUST NOT execute these effects. | Inspection |
 
 | Operation | Possible WSJT-X application effects (pinned header) |
@@ -103,7 +103,7 @@ an observer's date to QTime nor consults a clock. A family-carried UTC value is 
 **`QGI-WSJ-0053` — Other canonicalizations.** The other common canonicalizations are text presentation (`QGI-SER-0002`), binary64 presentation
 (`QGI-SER-0003`), integer omission outside the common range (`QGI-MOD-0013`), and field renaming in
 the tables. There is no callsign case conversion, whitespace trimming, mode-symbol expansion,
-frequency addition, or loss of null versus empty text. UTF-8 invalidity itself is not an error.
+frequency addition, or loss of null versus empty text. UTF-8 invalidity itself is not an error for revision 1 types or types 17 and 19; type 18 has the explicit validation in B.8.
 A nonfinite float retains its bits. A negative zero is emitted as a JSON negative-zero number;
 comparison of finite floating fields uses binary64 values as in `QGI-SER-0008`.
 
@@ -145,6 +145,8 @@ The direction column is the native protocol's defined direction; it never change
 | 14 | SwitchConfiguration | to application | control | `wsjtx.switch_configuration` |
 | 15 | Configure | to application | control | `wsjtx.configure` |
 | 16 | AnnotationInfo | to application | control | `wsjtx.annotation_info` |
+| 17 | InhibitStatus (revision 2) | from application | radio_state | — |
+| 18 | TxInhibit (revision 2) | to application | control | `wsjtx.tx_inhibit` |
 
 ### 0: Heartbeat
 
@@ -358,6 +360,44 @@ The direction column is the native protocol's defined direction; it never change
 | `sort_order_provided` | `bool` | `sort_order_provided` |
 | `sort_order` | `u32` | `sort_order` |
 
+### 17: InhibitStatus
+
+Revision 2; `v3.3.0-beta16` `Network/MessageClient.cpp:760–774` governs serialization.
+
+| Native field | Wire type | Common field |
+|---|---|---|
+| `supported` | `bool` | `inhibit_supported` |
+| `inhibited` | `bool` | `tx_inhibited` |
+| `source_station` | `utf8` | `source_station` |
+| `hold_rx` | `u32` | `hold_rx` |
+| `release_rx` | `u32` | `release_rx` |
+| `expiries` | `u32` | `expiries` |
+| `invalid` | `u32` | `invalid` |
+
+### 18: TxInhibit
+
+Revision 2; `v3.3.0-beta16` `Network/MessageClient.cpp:369–414` governs reception.
+
+| Native field | Wire type | Common field |
+|---|---|---|
+| `controller_id` | `utf8` | `controller_id` |
+| `ttl_ms` | `u32` | `ttl_ms` |
+| `station` | `utf8` | `station` |
+
+### 19: JTTYText → `decode` (revision 3 only)
+
+Id remains `wire_id` and `radio.instance`. All seven body fields are required.
+
+| Wire field | Type | Common field |
+|---|---|---|
+| `message_id` | `i64` | `message_id` (signed decimal text) |
+| `start` | `QDateTime` | `start` (UTC transmission start) |
+| `delta_frequency_hz` | `u32` | `audio_offset_hz` |
+| `snr_db` | `i32` | `snr_db` |
+| `text` | `utf8` | `text` |
+| `complete` | `bool` | `complete` |
+| `off_air` | `bool` | `off_air` |
+
 ## B.5 Structured view
 
 | ID | Requirement | Verify |
@@ -376,7 +416,7 @@ Command side effects are defined once in B.3 (`QGI-WSJ-0029`), including staged 
 
 | ID | Requirement | Verify |
 |---|---|---|
-| `QGI-WSJ-0040` | Command encoding MUST select types 0, 3, 4, 6–9, 11 and 13–16 from the operation table below and encode only the command fields and `wire_id`, using B.2 primitives and B.4 wire order. | Test |
+| `QGI-WSJ-0040` | Command encoding MUST select types 0, 3, 4, 6–9, 11, 13–16 and (revision 2) 18 from the operation table below and encode only the command fields and `wire_id`, using B.2 primitives and B.4 wire order. | Test |
 | `QGI-WSJ-0041` | Observed re-encoding MUST decode `native.data`, check its mapping consistency, and write every field, preserving raw values and extensions except boolean-byte canonicalization under `QGI-WSJ-0024`. | Test |
 | `QGI-WSJ-0042` | Command encoding MUST reject a value outside B.2 wire ranges, a missing required argument, an unrecognized operation, or a hole in an optional tail as `invalid_value`. | Test |
 | `QGI-WSJ-0043` | Encoding MUST enforce the decoding size limits before producing a datagram. | Test |
@@ -400,6 +440,7 @@ Command side effects are defined once in B.3 (`QGI-WSJ-0029`), including staged 
 | `wsjtx.switch_configuration` | 14 | `configuration_name` | none |
 | `wsjtx.configure` | 15 | `mode`, `frequency_tolerance_hz`, `sub_mode`, `fast_mode`, `tr_period_seconds`, `rx_offset_hz`, `dx_call`, `dx_grid` | `generate_messages` |
 | `wsjtx.annotation_info` | 16 | `dx_call`, `sort_order_provided`, `sort_order` | none |
+| `wsjtx.tx_inhibit` | 18 | `controller_id`, `ttl_ms`, `station` | none |
 
 **`QGI-WSJ-0057` — Argument representations.** `operation` is `fields.operation`. A text argument MUST use a string when valid in its native encoding, and only the matching raw wrapper when invalid; WSJT-X UTF-8 arguments MUST reject UTF-16 wrappers and raw UTF-8 wrappers containing valid UTF-8 as `invalid_value`. Required text arguments accept explicit null and empty under
 B.2, but omission is not null. QColor arguments use the B.2 object (`spec` u8, exactly five u16
@@ -412,7 +453,7 @@ argument, with no gaps. Empty heartbeat and Clear are valid historical command s
 Example command using `QGI-MOD-0031` and `QGI-MOD-0035`:
 
 ```json
-{"spec":"0.2.0","family":"wsjtx","mapping":1,"kind":"control","context":{"direction":"to_application","exchange":"request"},"wire_id":"test-instance","fields":{"operation":"send_text","text":"synthetic message","transmit":false}}
+{"spec":"0.3.0","family":"wsjtx","mapping":1,"kind":"control","context":{"direction":"to_application","exchange":"request"},"wire_id":"test-instance","fields":{"operation":"send_text","text":"synthetic message","transmit":false}}
 ```
 
 **`QGI-WSJ-0058` — Encoding boundary.** Encoding with omitted options uses schema 3. Explicit `schema: 1` uses schema 1 even without
@@ -423,7 +464,7 @@ periodic heartbeats and transport stay outside this family codec. This does not 
 template state in templated families under `QGI-CLS-0021`.
 
 **`QGI-WSJ-0059` — Evidence operations.** Observed re-encoding is available for the sending types; observation types 1, 2, 5, 10 and 12 may
-also be offered for simulators. Explicit original-byte retrieval remains separate from re-encoding
+also be offered for simulators, as may type 17. Explicit original-byte retrieval remains separate from re-encoding
 and always returns `native.data` exactly, including noncanonical boolean bytes. Commands cannot
 retrieve or re-encode absent native evidence. An observed out-of-range Clear window remains
 lossless under B.3; that does not make it an accepted argument for command construction.
@@ -440,21 +481,20 @@ The largest native datagram is N = 65,507 bytes. Its base64 evidence uses
 an invalid UTF-8 byte array costs at most four per byte including commas, and UTF-16 unit arrays
 at most six per two native bytes. The common and structured views therefore use at most 12N =
 786,084 bytes for text/extension contents. The client ID occurs in `wire_id`, `radio.instance` and
-structured `id`; reserving two copies in 12N plus one extra maximum escaped ID costs 6 × 256 =
-1,536 bytes. Fixed member names, punctuation, scalar values, text-wrapper names and date/time
+structured `id`; reserving two copies in 12N plus one extra maximum escaped ID (including type 18) costs 6 × 1,024 =
+6,144 bytes. Fixed member names, punctuation, scalar values, text-wrapper names and date/time
 objects use a conservative 32,768-byte reserve: each supported type has fewer than 256 such
 members/scalars across both views, each budgeted 128 bytes. Context and all hops use at most the
-65,536-byte reserve. Total: 87,344 + 786,084 + 1,536 + 32,768 + 65,536 = 973,268 bytes,
-leaving 75,308 bytes below 1 MiB. Consequently every admitted WSJT-X datagram fits, including
+65,536-byte reserve. Total: 87,344 + 786,084 + 6,144 + 32,768 + 65,536 = 977,876 bytes,
+leaving 70,700 bytes below 1 MiB. Consequently every admitted WSJT-X datagram fits, including
 maximal common fields and the specified structured view. The terms intentionally overcount
 shared wire storage; they are an upper bound rather than a claim that all maxima coexist.
 
 ## B.8 Provisional mappings
 
-No `wsjtx` mapping revision is provisional in specification `0.2.0`. This section defines how a
+No `wsjtx` mapping revision is provisional in specification `0.3.0`. This section defines how a
 later revision built from WSJT-X pre-release or proposed source is marked and gated
-(`QGI-WSJ-0002`); support for WSJT-X 3.3's new message types returns in a later release after
-WSJT-X 3.3's general release.
+(`QGI-WSJ-0002`).
 
 The reserved marker is the exact ASCII token formed by `QGI-MAPPING-` followed by
 `PROVISIONAL`. Each occurrence MUST be followed by a space, `family/revision`, a
@@ -475,4 +515,126 @@ against the workspace version.
 Source-pin tokens use `tag:<tag>,tarball-sha256:<digest>` for pre-release archives,
 or `repo:<repository>,commit:<full-sha>,patch-sha256:<digest>` for proposals, where the digest is
 of `git diff --binary --full-index <base> <commit>` so anyone can reproduce it from the repositories.
-Re-pin the source and remove markers only after checking the general release source.
+Re-pin the source and remove markers only after checking the general release source, or a published
+pre-release that the maintainer has accepted under `QGI-WSJ-0002`.
+
+## B.9 Revisions 2 and 3: WSJT-X 3.3
+
+Revision 2 adds types 17 (InhibitStatus) and 18 (TxInhibit); revision 3 adds type 19 (JTTYText)
+only. Both are pinned to WSJT-X **`v3.3.0-beta16`**, published 2027-01-01, commit
+`9b9a4052e3373723f7ddf638a568510069103fab`, tarball SHA-256
+`5d562341bc3d0ccc2a06e56ed67e7e3f95b588facc0d9dd86a09e1a8ecf8a1c6`.
+Specification 0.2.0-beta.1 carried the same wire layouts provisionally, from `v3.3.0-beta6` and from
+[WSJT-X pull request #171](https://github.com/WSJTX/wsjtx/pull/171).
+
+**Acceptance (`QGI-WSJ-0002`).** WSJT-X 3.3 has no general release yet. The QSO Graph maintainer accepted
+this published pre-release as the pin on 2027-01-01, because its serialization and reception of types
+17–19 match the mapping field for field. When WSJT-X 3.3 reaches general release, this annex is checked
+against it; if WSJT-X changed a layout, a later mapping revision follows WSJT-X.
+
+Code governs when a header description disagrees with serialization or reception.
+Neither revision changes a revision 1 meaning, type, unit, default or required field.
+Readers accept revisions 1–3. Authors may use revision 2 for existing types unchanged, and revision 3
+for existing observations unchanged. Command construction remains on revisions 1–2; type 19 requires
+revision 3 (`QGI-MAP-0002`, `QGI-GEN-0005`). An event cannot claim a native type newer than its revision.
+
+| Source path | SHA-256 | Evidence |
+|---|---|---|
+| `Network/NetworkMessage.hpp` | `c56b0f56e45f862df0e7ffee69a01ead72d848dc8d5305aa1c2b86ab1ca1a907` | Lines 560–611: types 17–18. Lines 614–651: type 19, all seven body fields and update semantics. Lines 684–686: type numbers |
+| `Network/MessageClient.cpp` | `ca640ff01127d4bb86e5f46763875d5e57e2580751c43fb0a2a0ece45d873938` | Lines 760–774: type 17 write order. Lines 369–414: type 18 reception. Lines 1102–1114: type 19 write order, `start.toUTC()`, `text.toUtf8()` |
+| `UDPExamples/MessageServer.cpp` | `1cd662edc396dfda3e1b99e16e3c47f6ea74e584cf9cc90d0835b520c5425104` | Lines 291–307: signed and unsigned widths, read order, all fields required |
+| `tests/unit/network/test_message_jtty_text.cpp` | `276fe7c7530abd9124d564e988e1e417b2e86bdb995e144e489c038f339f3b79` | Schemas 2 and 3, truncated and extended datagrams, an invalid Start, growing and complete text |
+| `JttyReceiveResultController.cpp` | `0a947e607b5702391fa56361aebaa012cf7077c68fffd83ec71b6aa059171adb` | Lines 59–68: when type 19 is sent |
+
+### Transmit inhibit (types 17 and 18)
+
+| ID | Requirement | Verify |
+|---|---|---|
+| `QGI-WSJ-0061` | Type 18 MUST use schema 2 or 3, a non-null valid UTF-8 target ID of at most 1,024 bytes, a datagram of at most 4,096 bytes including extensions, and all three body fields. Schema 1 MUST return `unsupported_version`. Envelope size violations MUST return `oversized`. | Test |
+| `QGI-WSJ-0062` | Type 18 Controller ID MUST be non-null, nonempty valid UTF-8 of at most 128 bytes, with neither nonprinting characters nor whitespace. Station MUST be valid UTF-8 of at most 128 bytes with no nonprinting characters; explicit null and empty are permitted. TTL MUST be zero or 100–30,000 integer milliseconds. Invalid body values MUST return `invalid_value`. Encoding MUST reject, never truncate. | Test |
+| `QGI-WSJ-0063` | Type 17 MUST map to `radio_state`, with `radio.instance` from Id and the B.4 fields. Counters MUST remain cumulative unsigned values, without inference of deltas or acknowledgement. | Test |
+
+WSJT-X uses `QString::fromUtf8`, checks exact UTF-8 round-trip, and tests
+`QChar::isPrint` / `QChar::isSpace` on Unicode scalars (`MessageClient.cpp:43–59`).
+The implementation's Unicode classification data is version 16.0 (the unassigned
+category table transcribed from cached crates.io `regex-syntax` 0.8.11); this is
+explicit data, not a locale lookup. Qt's Unicode database depends on the Qt build;
+the WSJT-X archive does not pin that database version. Newly assigned characters
+can therefore differ across Qt builds. ASCII and the Unicode boundary fixtures do
+not depend on locale. This uncertainty does not license guessing a new wire layout.
+
+**Application semantics, informative.** The header, `NetworkMessage.hpp:560–611`,
+defines a supported snapshot as DTR/RTS PTT with Accept UDP requests enabled.
+Snapshots follow changes and heartbeats; withdrawal can remain inhibited until
+leases expire. Source station summarizes holders; counters cover the current
+transceiver lifetime. Controllers expire advertisements after three missed heartbeat
+intervals. TTL zero releases only the named controller; positive TTL creates or
+refreshes its lease. Holds combine with OR. Up to 64 controller identities are
+tracked individually; extra identities extend an aggregate lease whose expiry is
+counted once and which individual releases cannot clear. Disabling requests leaves
+existing holds to expire. A codec performs none of these effects. The caller chooses
+control policy and the numeric endpoint learned from traffic; TxInhibit uses the
+exact target Id, peer schema, and source port, without discovery.
+
+**Decode and Reply Mode, informative.** `NetworkMessage.hpp:237–239, 288–296`
+clarifies that Decode Mode is the decoded-line marker (`~` for FT8, `+` for FT4),
+not an operating-mode name. `widgets/mainwindow.cpp:16643–16664` passes `parts[4]` unchanged;
+Reply copies it unchanged. Existing codec behavior already preserves the marker,
+so this clarification changes no mapping. `MessageClient.cpp:1181` constructs the
+LoggedADIF header with `<adif_ver:5>3.1.8`; it is carried verbatim, not rewritten.
+
+### JTTY text (type 19)
+
+**`QGI-WSJ-0064` — JTTY text.** A codec MUST map type 19 as B.4 specifies,
+without stripping or parsing Text or inventing Mode, dt, time of day or a callsign.
+Message id MUST retain the full signed 64-bit value as decimal text. Start follows
+B.3's time resolution rule; native QDateTime bytes remain authoritative. Missing
+or truncated fields MUST fail as `truncated`; trailing extensions follow B.1.
+Id has the existing null/empty/raw-byte preservation rules. No new schema encoding
+is inferred: the existing schema 1–3 primitives apply, and vectors cover 2 and 3.
+
+A Start that is not a valid time MUST leave common `start` absent and MUST NOT be replaced by another
+time. A repeated terminal update MUST produce its own event, like any other datagram.
+
+**Listener notes, informative.** Text is the whole message so far, with upstream JTTY filler already
+removed, so a listener that missed a datagram recovers on the next one. Each update replaces the one
+before it. Complete means that no more of the message is coming, not that the text is whole:
+reception may have been interrupted or expired. Complete can arrive more than once for one message;
+a repeat replaces the message and isn't a new one. Message IDs start again at 1 each time WSJT-X
+starts, so `(Id, Message id)` is unique only within one run; compare Start to tell messages apart
+across a restart. Start is absent for a WAV file whose name carries no usable time; the observer's own
+receipt time is the fallback. Off air marks WAV decoding. Live text is sent only while the radio is on
+the dial frequency it was received on, so the frequency in Status applies to it, except that an update
+already queued can follow a brief retune. Review of retained audio sends nothing. Codec calls neither
+assemble transmissions nor infer missing updates.
+
+The independent fixture `crates/qso-graph-interop/tests/fixtures/wsjtx-jtty19.json`
+contains every type 19 datagram byte-for-byte from two captures of installed builds of the change
+that became pull request #171 (commit `53313c109194de1ce8e82e44f6846d8579645e56`):
+
+| Capture (not redistributed) | SHA-256 | NDJSON lines |
+|---|---|---|
+| `windows11-vm170-udp.ndjson` | `b88677c313edec81cc4fd1acb47da5e95eb602339ee572a6141e820f0bd994d0` | 18, 19, 21, 22 (live); 24–30 (WAV) |
+| `macos27-ibex-installed-udp.ndjson` | `9aa5b232fcfbae69c74626afa4f5653a5d3c8f574bd5dee75866fcfc695bf868` | 17–19, 21 (live); 23–29 (WAV) |
+
+Both captures use schema 2, UTC time spec 1, 1500 Hz, SNR 16, message ID 1 for live
+and 3 for WAV; all fields agree with the `v3.3.0-beta16` layout and no extensions occur.
+Schema 3 and non-ASCII text are independently constructed conformance vectors,
+not claims about captured traffic. See `docs/PROTOCOL.md` for capture reproduction.
+
+**JTTY on other message types, informative.** From `v3.3.0-beta16`:
+
+- `widgets/mainwindow.cpp:17443` passes `m_mode` for both Status Mode and Tx Mode, so Status carries
+  `"JTTY"`. Period and tolerance arrive as `0xffffffff` in captured JTTY traffic and stay absent in
+  the common view under the existing sentinel rule. No JTTY slot duration is inferred.
+- **No JTTY type 2 Decode is sent.** Received text goes out only as type 19, and Replay skips JTTY
+  lines (`widgets/mainwindow.cpp:16624`; `NetworkMessage.hpp:357–358`). JTTY history is not replayed.
+- QSOLogged Mode is `"JTTY"`, with no submode field. Additional satellite, satellite mode and
+  receive-frequency text are trailing extensions, preserved unchanged by every mapping.
+- `logbook/AdifQso.cpp` maps JTTY to ADIF `MODE=MFSK`, `SUBMODE=JTTY`. LoggedADIF carries it,
+  independently of QSOLogged.
+
+The simulator's JTTY script emits Heartbeat, a JTTY Status snapshot with unknown
+period/tolerance sentinels, and Close; `--jtty-text` adds type 19 updates. It doesn't manufacture
+Decode traffic or a completed contact. Optional InhibitStatus snapshots describe synthetic state
+independently of JTTY reception.

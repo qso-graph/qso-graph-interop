@@ -97,5 +97,6 @@ this line in its versioned section, with the archive's real tag and SHA-256:
 `uv run --no-project python scripts/release_check.py mappings . X.Y.Z-beta.N`
 checks the exact version. Without a version argument, it refuses provisional mappings. Unreleased notes do not authorize a beta. All other version forms refuse
 provisional mappings, including plain `beta` and `rc.1`. General release source
-must be checked before removing provisional metadata. Version bumps belong in a
+must be checked before removing provisional metadata, unless the maintainer accepts a
+published pre-release under `QGI-WSJ-0002`. Version bumps belong in a
 release pull request.

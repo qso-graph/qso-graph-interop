@@ -143,28 +143,23 @@ version = "1.1.6"
 criteria = "safe-to-run"
 notes = "Not audited yet: cbindgen 0.29.4 header generation in repository-only xtask tooling. Exact-version review backlog, not an audit; never linked into the library, CLI, or C ABI. Cached imported audits do not cover this exact version."
 
-[[exemptions.ryu]]
-version = "1.0.23"
-criteria = "safe-to-deploy"
-notes = "Not audited yet: Model serialization, JSON line output, reference fixtures, and metadata parsing. No complete audit for this exact version was available from the configured imports. This is an explicit review backlog entry, not an audit."
-
 [[exemptions.serde]]
-version = "1.0.229"
+version = "1.0.230"
 criteria = "safe-to-deploy"
 notes = "Not audited yet: Model serialization, JSON line output, reference fixtures, and metadata parsing. No complete audit for this exact version was available from the configured imports. This is an explicit review backlog entry, not an audit."
 
 [[exemptions.serde_core]]
-version = "1.0.229"
+version = "1.0.230"
 criteria = "safe-to-deploy"
 notes = "Not audited yet: Model serialization, JSON line output, reference fixtures, and metadata parsing. No complete audit for this exact version was available from the configured imports. This is an explicit review backlog entry, not an audit."
 
 [[exemptions.serde_derive]]
-version = "1.0.229"
+version = "1.0.230"
 criteria = "safe-to-deploy"
 notes = "Not audited yet: Build-time derive expansion and token parsing; syn and proc-macro2 also support policy checks. No complete audit for this exact version was available from the configured imports. This is an explicit review backlog entry, not an audit."
 
 [[exemptions.serde_json]]
-version = "1.0.145"
+version = "1.0.157"
 criteria = "safe-to-deploy"
 notes = "Not audited yet: Model serialization, JSON line output, reference fixtures, and metadata parsing. No complete audit for this exact version was available from the configured imports. This is an explicit review backlog entry, not an audit."
 
@@ -257,3 +252,8 @@ notes = "Not audited yet: cbindgen 0.29.4 header generation in repository-only x
 version = "1.0.5"
 criteria = "safe-to-run"
 notes = "Not audited yet: Manifest parsing and its optional resolved support crates in repository-only policy tooling. No complete audit for this exact version was available from the configured imports. This is an explicit review backlog entry, not an audit."
+
+[[exemptions.zmij]]
+version = "1.0.23"
+criteria = "safe-to-deploy"
+notes = "Not audited yet: Model serialization, JSON line output, reference fixtures, and metadata parsing. No complete audit for this exact version was available from the configured imports. This is an explicit review backlog entry, not an audit."

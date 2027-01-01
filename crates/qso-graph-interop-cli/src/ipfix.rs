@@ -65,7 +65,7 @@ pub fn collect(options: crate::Collect) -> Result<(), Box<dyn std::error::Error>
 }
 fn event(kind: &str, fields: Value) -> Result<Event, qso_graph_interop::Error> {
     Event::from_value(
-        json!({"spec":"0.2.0","family":"pskreporter-ipfix","mapping":1,"kind":kind,"context":{"direction":"from_application","exchange":"notification"},"fields":fields,"native":{"format":"synthetic","data":""}}),
+        json!({"spec":"0.3.0","family":"pskreporter-ipfix","mapping":1,"kind":kind,"context":{"direction":"from_application","exchange":"notification"},"fields":fields,"native":{"format":"synthetic","data":""}}),
     )
 }
 pub fn simulate(options: crate::Sim) -> Result<(), Box<dyn std::error::Error>> {

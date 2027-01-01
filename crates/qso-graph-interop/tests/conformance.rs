@@ -32,7 +32,7 @@ fn all_specification_vectors() {
         if family == "wsjtx" {
             assert_eq!(
                 manifest["source_sha256"],
-                "fd73b7f92fc0f66ea8f12a147b59a6072408c24656735d59df772dc55a5eeb62"
+                "c56b0f56e45f862df0e7ffee69a01ead72d848dc8d5305aa1c2b86ab1ca1a907"
             );
         }
         if let Some(source) = manifest["source"].as_str() {

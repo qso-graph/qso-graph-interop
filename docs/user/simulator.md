@@ -4,6 +4,23 @@
 `qg-interop sim` generates N1MM contest traffic and plays WSJT-X decodes without a radio or a Python
 installation. Point it at the numeric address and port where your app listens.
 
+## Simulate `JTTY` and transmit inhibit snapshots
+
+Use `--mode JTTY` to send Heartbeat, an idle Status with Mode and Tx Mode set to
+`JTTY`, and Close. This follows WSJT-X 3.3, which sends no live
+UDP Decode messages for JTTY. The snapshot reports unknown period and tolerance,
+as WSJT-X does.
+
+```sh
+qg-interop sim --wsjtx --mode JTTY --to 127.0.0.1:2237
+qg-interop sim --wsjtx --mode JTTY --inhibit-status held --to 127.0.0.1:2237
+```
+
+`--inhibit-status available`, `held`, or `withdrawn` adds a synthetic InhibitStatus
+snapshot after Heartbeat. `held` uses the synthetic holder `Q1AAA`; `withdrawn`
+reports unsupported while a hold remains active. This option also works with
+ALL.TXT playback. The simulator sends snapshots; it does not manage inhibit leases.
+
 ## Play WSJT-X traffic
 
 The built-in synthetic ALL.TXT sample
@@ -213,3 +230,20 @@ and runs immediately. Use these options without `--file` or `--capture`.
 ```sh
 qg-interop sim --wsjtx --to 127.0.0.1:2237 --mode FT4 --frequency 7074000
 ```
+
+## Simulate received JTTY text
+
+`qg-interop sim --wsjtx --mode JTTY --to 127.0.0.1:2237` sends Heartbeat, JTTY Status, and Close, without receive-text datagrams.
+
+Add `--jtty-text` to emit type 19 updates, as WSJT-X 3.3 sends them, for three synthetic Q-callsign
+transmissions:
+
+```sh
+qg-interop sim --wsjtx --mode JTTY --jtty-text --to 127.0.0.1:2237
+```
+
+The script grows whole text at five characters per second, normally two characters
+per update, with a 1.5-second gap between transmissions. Each transmission has one
+message ID and UTC start; only its final update has Complete true, and Off air is
+false throughout. `--speed` scales playback timing. See the
+[protocol evidence](../PROTOCOL.md#wsjt-x-33-and-jtty-evidence).

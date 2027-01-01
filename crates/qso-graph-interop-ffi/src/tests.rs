@@ -214,7 +214,7 @@ fn planted_memory_read() {
 
 #[test]
 fn qgi_tcp_and_udp_round_trip() {
-    let event = br#"{"spec":"0.2.0","family":"x-synthetic","mapping":1,"kind":"native","context":{"direction":"unknown","exchange":"unknown"},"fields":{},"native":{"format":"synthetic","data":""}}"#;
+    let event = br#"{"spec":"0.3.0","family":"x-synthetic","mapping":1,"kind":"native","context":{"direction":"unknown","exchange":"unknown"},"fields":{},"native":{"format":"synthetic","data":""}}"#;
     for family in ["qgi", "qgi-udp"] {
         let id = new(family);
         let mut count = 0;
@@ -414,7 +414,7 @@ fn minimal_decode_reencode_and_command_for_each_native_family() {
         );
         assert_eq!(take(out), wire);
 
-        let mut command = json!({"spec":"0.2.0","family":family,"mapping":1,"kind":"control",
+        let mut command = json!({"spec":"0.3.0","family":family,"mapping":1,"kind":"control",
             "context":{"direction":"to_application","exchange":"unknown"},"fields":fields});
         if family == "wsjtx" {
             command["wire_id"] = json!("");
@@ -465,7 +465,7 @@ fn minimal_decode_reencode_and_command_for_each_native_family() {
 #[test]
 fn caller_buffer_stream_partial_multiple_eof_and_recovery() {
     let id = new("qgi");
-    let event = br#"{"spec":"0.2.0","family":"x-synthetic","mapping":1,"kind":"native","context":{"direction":"unknown","exchange":"unknown"},"fields":{},"native":{"format":"synthetic","data":""}}"#;
+    let event = br#"{"spec":"0.3.0","family":"x-synthetic","mapping":1,"kind":"native","context":{"direction":"unknown","exchange":"unknown"},"fields":{},"native":{"format":"synthetic","data":""}}"#;
     let mut bytes = event.to_vec();
     let mut out = QgiBuffer::default();
     let mut used = 99;
@@ -850,4 +850,33 @@ fn explicit_carriage_uses_original_family_and_per_call_association() {
     );
     assert_eq!(out.token, 0);
     assert_eq!(qgi_codec_free(id), QGI_OK);
+}
+
+#[test]
+fn nested_private_json_keys_are_an_error_not_a_stack_overflow() {
+    // RUSTSEC-2026-0650: serde_json before 1.0.157 aborted the process on this input.
+    let mut nested = "1".to_string();
+    for _ in 0..60 {
+        let text = format!("{}{nested}{}", "[".repeat(120), "]".repeat(120))
+            .replace('\\', "\\u005c")
+            .replace('"', "\\u0022");
+        nested = format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#);
+    }
+    let close = b"\xad\xbc\xcb\xda\x00\x00\x00\x02\x00\x00\x00\x06\x00\x00\x00\x01Q";
+    let mut record = decode(new("wsjtx"), close, &json!({}))["events"][0].to_string();
+    record.pop();
+    record.push_str(&format!(",\"extra\":{nested}}}\n"));
+    let mut out = QgiBuffer::default();
+    // SAFETY: record is live for the call; out is aligned writable and disjoint.
+    let status = unsafe {
+        qgi_decode(
+            new("qgi"),
+            record.as_ptr(),
+            record.len(),
+            null(),
+            0,
+            &mut out,
+        )
+    };
+    assert_eq!(status, QGI_MALFORMED);
 }

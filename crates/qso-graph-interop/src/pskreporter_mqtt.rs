@@ -354,7 +354,11 @@ impl PskReporterMqtt {
                     fields.insert(
                         name.into(),
                         if ["t", "t_tx"].contains(&key) && !v.is_null() {
-                            timestamp(v.as_u64().expect("checked timestamp")).into()
+                            timestamp(
+                                crate::json::integer_u64(v)
+                                    .ok_or_else(|| invalid("MQTT integer type or range"))?,
+                            )
+                            .into()
                         } else {
                             v.clone()
                         },

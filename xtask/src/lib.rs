@@ -563,10 +563,55 @@ fn token_file(path: &Path) -> Result<TokenStream, String> {
         .parse()
         .map_err(|e| format!("{} does not tokenize: {e}", path.display()))
 }
-fn no_native(dir: &Path) -> Check {
-    no_native_with_system_bindings(dir, false)
+/// Drop zmij's compiler barriers before the assembly check. Each is an assembly template that is
+/// only a comment, with one register operand, so it emits no instruction. Anything else stays and fails.
+fn without_empty_barriers(tokens: TokenStream) -> TokenStream {
+    fn empty_barrier(group: &TokenTree) -> bool {
+        let TokenTree::Group(g) = group else {
+            return false;
+        };
+        let operands: Vec<String> = g.stream().into_iter().map(|t| t.to_string()).collect();
+        let parts: Vec<&str> = operands.iter().map(String::as_str).collect();
+        matches!(
+            parts[..],
+            [
+                "\"/*{0}*/\"" | "\"/*{:v}*/\"" | "\"/*{0:e}*/\"" | "\"/*{0:w}*/\"",
+                ",",
+                "inout",
+                "(reg)" | "(vreg)",
+                _
+            ]
+        )
+    }
+    let trees: Vec<_> = tokens.into_iter().collect();
+    let is = |i: usize, text: &str| trees.get(i).is_some_and(|t| t.to_string() == text);
+    let mut kept = Vec::new();
+    let mut i = 0;
+    while i < trees.len() {
+        if is(i, "asm") && is(i + 1, "!") && trees.get(i + 2).is_some_and(empty_barrier) {
+            i += 3;
+            continue;
+        }
+        // The import alone: `use core::arch::asm;`
+        if is(i, "asm") && is(i + 1, ";") && i >= 3 && is(i - 3, "arch") {
+            i += 1;
+            continue;
+        }
+        kept.push(match &trees[i] {
+            TokenTree::Group(g) => TokenTree::Group(proc_macro2::Group::new(
+                g.delimiter(),
+                without_empty_barriers(g.stream()),
+            )),
+            other => other.clone(),
+        });
+        i += 1;
+    }
+    kept.into_iter().collect()
 }
-fn no_native_with_system_bindings(dir: &Path, system_bindings: bool) -> Check {
+fn no_native(dir: &Path) -> Check {
+    no_native_with_exceptions(dir, false, false)
+}
+fn no_native_with_exceptions(dir: &Path, system_bindings: bool, empty_barriers: bool) -> Check {
     for path in files(dir)? {
         let ext = path
             .extension()
@@ -594,7 +639,11 @@ fn no_native_with_system_bindings(dir: &Path, system_bindings: bool) -> Check {
             format!("native code: {}", path.display()),
         )?;
         if ext == "rs" {
-            native_tokens_with_system_bindings(token_file(&path)?, system_bindings)
+            let mut tokens = token_file(&path)?;
+            if empty_barriers {
+                tokens = without_empty_barriers(tokens);
+            }
+            native_tokens_with_system_bindings(tokens, system_bindings)
                 .map_err(|e| format!("{}: {e}", path.display()))?;
         }
     }
@@ -910,9 +959,13 @@ fn dependency_policy(meta: &Value) -> Check {
                     | (Some("windows-sys"), Some("0.61.2"))
                     | (Some("windows-link"), Some("0.2.1"))
             );
-            no_native_with_system_bindings(
+            // serde_json's number formatter, required by its security fixes. Exact version only.
+            let empty_barriers =
+                (pkg["name"].as_str(), pkg["version"].as_str()) == (Some("zmij"), Some("1.0.23"));
+            no_native_with_exceptions(
                 manifest.parent().ok_or("missing crate directory")?,
                 system_bindings,
+                empty_barriers,
             )?;
             // Build scripts and procedural macros are subject to cargo-vet, including exact
             // versions that remain explicitly not audited in supply-chain/config.toml.
@@ -1654,6 +1707,32 @@ fn main() {}
                 "refuses macro definitions and native code in the shipped dependency graph"
             )
         );
+    }
+
+    #[test]
+    fn only_comment_only_assembly_barriers_are_admitted() {
+        let check = |source: &str| native_tokens(without_empty_barriers(source.parse().unwrap()));
+        for source in [
+            "use core::arch::asm; fn f() { unsafe { asm!(\"/*{0}*/\", inout(reg) p); } }",
+            "asm!(\"/*{:v}*/\", inout(vreg) v)",
+            "asm!(\"/*{0:e}*/\", inout(reg) e)",
+        ] {
+            assert!(native_tokens(source.parse().unwrap()).is_err(), "{source}");
+            assert!(check(source).is_ok(), "{source}");
+        }
+        for source in [
+            "asm!(\"nop\")",
+            "asm!(\"nop /*{0}*/\", inout(reg) p)",
+            "asm!(\"/*{0}*/\\n nop\", inout(reg) p)",
+            "asm!(\"/*{0}*/\", \"nop\", inout(reg) p)",
+            "asm!(\"/*{0}*/\", inout(reg) p, clobber_abi(\"C\"))",
+            "asm!(\"/*{0}*/\", inout(\"rsp\") p)",
+            "global_asm!(\"/*{0}*/\", inout(reg) p)",
+            "use core::arch::asm as run; fn f() { unsafe { run!(\"nop\") } }",
+            "extern \"C\" { fn f(); }",
+        ] {
+            assert!(check(source).is_err(), "{source}");
+        }
     }
 
     #[test]

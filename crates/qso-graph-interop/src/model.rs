@@ -6,7 +6,7 @@ use crate::{Error, error::invalid};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-pub const SPEC: &str = "0.2.0";
+pub const SPEC: &str = "0.3.0";
 pub const MAX_RECORD: usize = 1_048_576;
 pub const MAX_CONTEXT: usize = 4_096;
 pub const MAX_INTEGER: i64 = 9_007_199_254_740_991;
@@ -640,6 +640,21 @@ impl<'a> DecodeFieldsRef<'a> {
     /// The projected, validated JSON view. Unknown additions remain on Event.
     pub fn as_value(&self) -> &Value {
         self.value
+    }
+    /// Native signed 64-bit message ID, preserved as decimal text.
+    pub fn message_id(&self) -> Option<Text> {
+        self.value.get("message_id").map(text_value)
+    }
+    /// Transmission start, independent of observer receipt time.
+    pub fn start(&self) -> Option<Instant> {
+        self.value
+            .get("start")
+            .map(|v| Instant(v.as_str().expect("validated instant").into()))
+    }
+    pub fn complete(&self) -> Option<bool> {
+        self.value
+            .get("complete")
+            .map(|v| v.as_bool().expect("validated boolean"))
     }
     pub fn time_of_day(&self) -> Option<TimeOfDay> {
         self.value
