@@ -14,13 +14,13 @@ def outputs(root, dump, validator=None):
         if qos is not None:
             association['qos'] = qos
         data = base64.b64encode(raw).decode()
-        v = dict({'$comment': 'SPDX-License-Identifier: GPL-3.0-or-later'}, spec='0.2.0', family='pskreporter-mqtt', mapping=1,
+        v = dict({'$comment': 'SPDX-License-Identifier: GPL-3.0-or-later'}, spec='0.3.0', family='pskreporter-mqtt', mapping=1,
                  **{'class': 'negative' if category else 'positive'}, input=dict(data=data, mqtt=association))
         if category:
             v['expected'] = dict(error=dict(category=category))
         else:
             receiver = topic.startswith('pskr/rxinfo/')
-            event = dict(spec='0.2.0', family='pskreporter-mqtt', mapping=1, native_version='rxinfo' if receiver else '2',
+            event = dict(spec='0.3.0', family='pskreporter-mqtt', mapping=1, native_version='rxinfo' if receiver else '2',
                          kind='receiver_information' if receiver else 'spot', context=dict(direction='unknown',exchange='unknown'),
                          fields=fields, native=dict(format='mqtt_publish',data=data,**association))
             v['expected'] = dict(event=event, verification='verified')
@@ -105,16 +105,16 @@ def outputs(root, dump, validator=None):
     for name,revision in [('future-mapping',2),('future-minor',1)]:
         event=copy.deepcopy(vectors['capture-060']['expected']['event'])
         event['mapping']=revision
-        if name=='future-minor':event['spec']='0.3.0'
+        if name=='future-minor':event['spec']='0.4.0'
         event['fields']['future_field']={'null':None,'empty':''}
         event['future_envelope']={'kept':True}
-        vectors[name]=dict({'$comment':'SPDX-License-Identifier: GPL-3.0-or-later'},spec='0.2.0',family='pskreporter-mqtt',mapping=1,
+        vectors[name]=dict({'$comment':'SPDX-License-Identifier: GPL-3.0-or-later'},spec='0.3.0',family='pskreporter-mqtt',mapping=1,
             **{'class':'compatibility'},input={'event':event},expected={'verification':'verified','preserved_event':event,
             'read':{'kind':'spot','fields':vectors['capture-060']['expected']['event']['fields']}})
     result = {f'pskreporter-mqtt/{name}.json'  :dump(v) for name,v in vectors.items()}
-    result['pskreporter-mqtt/manifest.json'] = dump(dict({'$comment':'SPDX-License-Identifier: GPL-3.0-or-later'},spec='0.2.0',family='pskreporter-mqtt',mapping=1,
+    result['pskreporter-mqtt/manifest.json'] = dump(dict({'$comment':'SPDX-License-Identifier: GPL-3.0-or-later'},spec='0.3.0',family='pskreporter-mqtt',mapping=1,
         source='../../annex-g-pskreporter-mqtt.md',source_sha256=hashlib.sha256((root/'spec/annex-g-pskreporter-mqtt.md').read_bytes()).hexdigest(),
         capture_sha256=fixture['source_sha256'],page_sha256='d5fd2ea058681ff5f4777d3e7383802e0fa8964ce9b7ad0acdced4c3eb47248d',
-        vectors=[dict(file=name+'.json',spec='0.2.0',family='pskreporter-mqtt',mapping=1,**{'class':v['class'],'sha256':hashlib.sha256(result[f'pskreporter-mqtt/{name}.json']).hexdigest()}) for name,v in sorted(vectors.items())]))
+        vectors=[dict(file=name+'.json',spec='0.3.0',family='pskreporter-mqtt',mapping=1,**{'class':v['class'],'sha256':hashlib.sha256(result[f'pskreporter-mqtt/{name}.json']).hexdigest()}) for name,v in sorted(vectors.items())]))
     print(f"PSK Reporter MQTT: {len(vectors)} vectors, 460 captured records (400 spots, 60 receiver info, zero disagreement errors), exact payload round trips and independent field oracles")
     return result

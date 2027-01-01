@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Annex G: PSK Reporter MQTT, mapping revision 1
 
-This annex defines `pskreporter-mqtt` for specification 0.2.0. It decodes one
+This annex defines `pskreporter-mqtt` for specification 0.3.0. It decodes one
 already captured MQTT message: topic plus exact payload bytes, with retain and
 optional QoS context. It implements no MQTT client, socket, subscription,
 acknowledgment, discovery, lookup, publication, or receiver-metadata join.

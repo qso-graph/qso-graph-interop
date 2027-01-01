@@ -18,7 +18,7 @@ fn source_is<T: std::error::Error + 'static>(error: &Error) -> bool {
 /// An observation from another family, so verify() returns Unavailable, carrying the native
 /// version this profile supports, so the compatible view projects (and rejects) its field.
 fn foreign_spot(native_version: Option<&str>) -> Event {
-    let mut v = json!({"spec":"0.2.0","family":"x-example.test","mapping":1,"kind":"spot",
+    let mut v = json!({"spec":"0.3.0","family":"x-example.test","mapping":1,"kind":"spot",
         "context":{"direction":"unknown","exchange":"unknown"},
         "fields":{"frequency_hz":"not a number"},"native":{"format":"opaque","data":"AA=="}});
     if let Some(version) = native_version {

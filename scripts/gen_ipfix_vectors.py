@@ -81,7 +81,7 @@ def profile(wsjtx=True, short=False, source=1):
     def evidence(data, templ, tid):
         return dict(data=b64(data),template=b64(templ),header=header,set_id=tid)
     def event(kind,fields,data,templ,tid,index):
-        return dict(spec='0.2.0',family='pskreporter-ipfix',mapping=1,native_version='10',kind=kind,context=CTX,
+        return dict(spec='0.3.0',family='pskreporter-ipfix',mapping=1,native_version='10',kind=kind,context=CTX,
                     fields=fields,native=dict(format='ipfix_record',message_data=b64(raw),set_index=index,record_index=0,**evidence(data,templ,tid)))
     receiver=event('receiver_information',rf,r,rt,rid,2)
     spot=event('spot',dict(tf,**rf),t,st,sid,3)
@@ -92,7 +92,7 @@ def profile(wsjtx=True, short=False, source=1):
 def outputs(root, dump, producer=None):
     vectors={}
     def add(name, cls, raw, expected):
-        vectors[name]=dict({'$comment':'SPDX-License-Identifier: GPL-3.0-or-later'},spec='0.2.0',family='pskreporter-ipfix',mapping=1,
+        vectors[name]=dict({'$comment':'SPDX-License-Identifier: GPL-3.0-or-later'},spec='0.3.0',family='pskreporter-ipfix',mapping=1,
                            **{'class':cls,'input':{'data':b64(raw)},'expected':expected})
     for name, wsjtx, short, source in [('wsjtx',True,False,1),('fldigi',False,False,1),('fldigi-short',False,True,2),('qso',True,False,2),('manual-test',False,False,131)]:
         raw,events=profile(wsjtx,short,source)
@@ -109,7 +109,7 @@ def outputs(root, dump, producer=None):
     extra_data=variable('Q7TEST')+pack('b',-33)+bytes.fromhex('aaff800080')+variable(bytes.fromhex('fffe'))
     extra_raw=message(set_bytes(2,extra_template),set_bytes(257,extra_data))
     extra_header=dict(version=10,length=len(extra_raw),export_time=1700000000,sequence_number=0,observation_domain_id=0x51474901)
-    extra_event=dict(spec='0.2.0',family='pskreporter-ipfix',mapping=1,native_version='10',kind='spot',context=CTX,
+    extra_event=dict(spec='0.3.0',family='pskreporter-ipfix',mapping=1,native_version='10',kind='spot',context=CTX,
         fields={'sender_call':'Q7TEST','imd_db':-33},native=dict(format='ipfix_record',data=b64(extra_data),template=b64(extra_template),header=extra_header,set_id=257,set_index=1,record_index=0,message_data=b64(extra_raw)))
     if producer:
         producer.validate(extra_event)
@@ -138,9 +138,9 @@ def outputs(root, dump, producer=None):
     for name,(wire,category) in bad.items():
         add(name,'negative',wire,{'error':{'category':category}})
     result={f'pskreporter-ipfix/{name}.json':dump(value) for name,value in vectors.items()}
-    result['pskreporter-ipfix/manifest.json']=dump(dict({'$comment':'SPDX-License-Identifier: GPL-3.0-or-later'},spec='0.2.0',family='pskreporter-ipfix',mapping=1,
+    result['pskreporter-ipfix/manifest.json']=dump(dict({'$comment':'SPDX-License-Identifier: GPL-3.0-or-later'},spec='0.3.0',family='pskreporter-ipfix',mapping=1,
         source='../../annex-h-pskreporter-ipfix.md',source_sha256=hashlib.sha256((root/'spec/annex-h-pskreporter-ipfix.md').read_bytes()).hexdigest(),retrieved='2026-11-14T17:28:27Z',
-        vectors=[dict(file=name+'.json',spec='0.2.0',family='pskreporter-ipfix',mapping=1,**{'class':value['class'],'sha256':hashlib.sha256(result[f'pskreporter-ipfix/{name}.json']).hexdigest()}) for name,value in sorted(vectors.items())]))
+        vectors=[dict(file=name+'.json',spec='0.3.0',family='pskreporter-ipfix',mapping=1,**{'class':value['class'],'sha256':hashlib.sha256(result[f'pskreporter-ipfix/{name}.json']).hexdigest()}) for name,value in sorted(vectors.items())]))
     fixture={'$comment':'SPDX-License-Identifier: GPL-3.0-or-later','source':'Annex H source-derived independent program profiles','profiles':{name:{'wire_hex':profile(ws,short)[0].hex(),'events':profile(ws,short)[1]} for name,ws,short in [('wsjtx',True,False),('fldigi',False,False),('fldigi-short',False,True)]}}
     target=root/'crates/qso-graph-interop/tests/fixtures/pskreporter-ipfix.json'
     print(f"PSK Reporter IPFIX: {len(vectors)} independently packed vectors; both program profiles and schemas checked")

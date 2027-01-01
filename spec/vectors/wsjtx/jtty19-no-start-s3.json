@@ -1,0 +1,65 @@
+{
+  "$comment": "SPDX-License-Identifier: GPL-3.0-or-later",
+  "spec": "0.3.0",
+  "family": "wsjtx",
+  "mapping": 3,
+  "class": "positive",
+  "input": {
+    "data": "rbzL2gAAAAMAAAATAAAADXRlc3QtaW5zdGFuY2UAAAAAAAAAB4AAAAAAAAAA/////wEAAAXc////+AAAAAhDUSBRMUFCQwEB",
+    "context": {
+      "direction": "from_application",
+      "exchange": "unknown"
+    }
+  },
+  "expected": {
+    "event": {
+      "spec": "0.3.0",
+      "family": "wsjtx",
+      "mapping": 3,
+      "native_version": "3",
+      "kind": "decode",
+      "wire_id": "test-instance",
+      "context": {
+        "direction": "from_application",
+        "exchange": "unknown"
+      },
+      "fields": {
+        "message_id": "7",
+        "snr_db": -8,
+        "text": "CQ Q1ABC",
+        "complete": true,
+        "off_air": true,
+        "audio_offset_hz": 1500,
+        "radio": {
+          "instance": "test-instance"
+        }
+      },
+      "native": {
+        "format": "wsjtx_datagram",
+        "data": "rbzL2gAAAAMAAAATAAAADXRlc3QtaW5zdGFuY2UAAAAAAAAAB4AAAAAAAAAA/////wEAAAXc////+AAAAAhDUSBRMUFCQwEB"
+      }
+    }
+  },
+  "expected_message": {
+    "schema": 3,
+    "type": 19,
+    "id": "test-instance",
+    "body": {
+      "message_id": "7",
+      "snr_db": -8,
+      "text": "CQ Q1ABC",
+      "complete": true,
+      "off_air": true,
+      "start": {
+        "julian_day": "-9223372036854775808",
+        "milliseconds": 4294967295,
+        "time_spec": 1
+      },
+      "delta_frequency_hz": 1500
+    },
+    "extensions": ""
+  },
+  "reencode": {
+    "data": "rbzL2gAAAAMAAAATAAAADXRlc3QtaW5zdGFuY2UAAAAAAAAAB4AAAAAAAAAA/////wEAAAXc////+AAAAAhDUSBRMUFCQwEB"
+  }
+}

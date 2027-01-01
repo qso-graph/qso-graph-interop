@@ -160,7 +160,7 @@ fn every_failure_carries_the_family_error_as_its_source() {
     assert_eq!(cause(&decoded), decoded.category());
     let record = pskreporter_mqtt::decode_record(&json!([])).unwrap_err();
     assert_eq!(cause(&record), Category::InvalidValue);
-    let command = Event::from_value(json!({"spec":"0.2.0","family":"pskreporter-mqtt","mapping":1,"kind":"control","context":{"direction":"unknown","exchange":"unknown"},"fields":{"operation":"x"}})).unwrap();
+    let command = Event::from_value(json!({"spec":"0.3.0","family":"pskreporter-mqtt","mapping":1,"kind":"control","context":{"direction":"unknown","exchange":"unknown"},"fields":{"operation":"x"}})).unwrap();
     let encoded = codec
         .encode_commands(&command, &EncodeOptions::default())
         .unwrap_err();

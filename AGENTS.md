@@ -32,7 +32,7 @@ Public files describe this project only. Use American English and synthetic test
   Only that exact package may use unsafe Rust; each unsafe block has a `// SAFETY:`
   justification checked by policy. Every workspace member inherits the workspace
   lints. Our own code defines no macros. Dependencies may use unsafe Rust and define macros; they must
-  come from crates.io, contain no native code, and pass cargo-vet, cargo-deny, and cargo-audit.
+  come from crates.io, contain no native code (one recorded exception: `zmij`, docs/DEPENDENCIES.md), and pass cargo-vet, cargo-deny, and cargo-audit.
 - Fuzzing is separate developer tooling on nightly-2026-10-30, with libFuzzer's runtime only
   in its isolated workspace. Do not make shipped crates depend on it.
 - The library opens no sockets or processes. The CLI uses UDP at numeric addresses the user

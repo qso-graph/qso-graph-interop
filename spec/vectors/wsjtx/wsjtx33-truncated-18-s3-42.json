@@ -1,0 +1,21 @@
+{
+  "$comment": "SPDX-License-Identifier: GPL-3.0-or-later",
+  "spec": "0.3.0",
+  "family": "wsjtx",
+  "mapping": 1,
+  "class": "negative",
+  "input": {
+    "data": "rbzL2gAAAAMAAAASAAAADXRlc3QtaW5zdGFuY2UAAAAMY29udHJvbGxl",
+    "context": {
+      "direction": "from_application",
+      "exchange": "unknown"
+    }
+  },
+  "expected": {
+    "error": {
+      "category": "truncated"
+    }
+  },
+  "source_tag": "v3.3.0-beta16",
+  "source_tarball_sha256": "5d562341bc3d0ccc2a06e56ed67e7e3f95b588facc0d9dd86a09e1a8ecf8a1c6"
+}

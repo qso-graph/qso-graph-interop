@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: GPL-3.0-or-later",
-  "spec": "0.2.0",
+  "spec": "0.3.0",
   "family": "qgi",
   "mapping": 1,
   "source": "../../annex-i-qgi.md",
@@ -10,282 +10,282 @@
     {
       "file": "carried-command.json",
       "class": "positive",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "24f689e90bbdf9ce7b1fb920069b6def6a2cb1eb8e3b54f1a44d9d190d659de8"
+      "sha256": "4fdb5ccdb2c86fbc48948a74c949cf3b8990418ae220b6145aa7ee393bdb230b"
     },
     {
       "file": "carried-decode.json",
       "class": "positive",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "4d49d1bf6500cc2fee5d8e388658f680b824e30246712f3e43dd4cd5b66eba9b"
+      "sha256": "4ef62d254629b76f4397617cf76d0027e6dfb5595ef8a06e769519a2074cf51a"
     },
     {
       "file": "carried-wsjtx-command.json",
       "class": "positive",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "59c491afd2b71142ab75a7eb3c60e8f30b5d518b42e52bcaa45e5f09f9025d37"
+      "sha256": "8cdc81b4d7c50a651e9110e981450cd17a7860a3174d4c680dff1bd499da77f8"
     },
     {
       "file": "context-budget-boundary.json",
       "class": "positive",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "c3d7c3170628a0bf26a06dbc95d3d4180a8aa013ee651938311d9e2938b638ac"
+      "sha256": "14e472a9f7d2102094aacf2c14a9a87309925309426e8adb290bcbef34cc2cb4"
     },
     {
       "file": "context-budget-overflow.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "641eee44bd132158cbc08d2d5c570377920adfec2d2cd8ca68fd2bfbab4c3864"
+      "sha256": "d572c470b8d80c9f4d587a244308d5277e8d1c2077b89f78f04210f06853f361"
     },
     {
       "file": "different-major.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "b7c49080072019048a6046981744b07e52b993d4371eae002c9d05c1d36c95d1"
+      "sha256": "c16fed86faae92d57df2b00d82213802763ce68d0849395bad41dacaecb95cfd"
     },
     {
       "file": "duplicate-members.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "0fb75b9f10fbe262e7d7ee53eabd8d3fcb17aa54f49ab31e52b05c846bc8faab"
+      "sha256": "0a94c5d2f83a0f53fd4bcaf646a51b2e9d9ed57fb0b8e7cbd9e20923a6ecebaf"
     },
     {
       "file": "duplicate-nested-members.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "bb15f69ebd2943be504e8992c48eeb8176e48ea7492812593c43d868db62392c"
+      "sha256": "c0468984c9dcfc110d97a2c9b6a8e9de30165104e2db7fa68b429fe68c677868"
     },
     {
       "file": "eight-hops.json",
       "class": "positive",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "ceea4508f039efafb6c1398cf0838bff84cc8e7c382c286ba060ae0cb82cc572"
+      "sha256": "5394a674322d9651389ed66c8512bc3c3e104eea02b436e62cb276b143f6db56"
     },
     {
       "file": "empty-stream-record.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "a4221b4073bb9b59ded150e2859af659c5f923df81f04566f6fa8043957cf377"
+      "sha256": "54df7749ad255bbf875d20fd4efb09a2d1ce5534a8e9d2c8466d507b2dcaa350"
     },
     {
       "file": "input-element-limit-no-hop-room.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "723cce1e5f36e0a4e8e46fe552e895bc1ea85620f5fe7b2fe022bc4b78f10adf"
+      "sha256": "9059459b1a35a1683ae77a6a9c9c4d42ccb92b56bb147024f6ae66f7e5db72e9"
     },
     {
       "file": "invalid-json.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "3017e4ea939c5674e6188ae0506f26ab54b26215eb0c39fb1a5a6c47b647a28f"
+      "sha256": "1f0bd10c7f06d6931241cf93926c7d0c538ab8ec69890191c7f4e1758b68c848"
     },
     {
       "file": "invalid-unicode-key.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "9c94f49f4f62a54d3b6b29ffa4d6f9c97688d24e74e868da68e2b3b01cc28e0c"
+      "sha256": "9a147e4f0132a9f3636d7ab6577f11552ac588bdb9dff9e27b9b926768fab7e8"
     },
     {
       "file": "invalid-unicode-surrogate.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "707d3dd3728048514768566290cad4416577eb9973c387f983cc5ccad0470d8d"
+      "sha256": "50d2fb4a5c1d19bd6f61d6c79a000877ab25bc1a3dba75027fe4d4b129edc0ea"
     },
     {
       "file": "invalid-utf8.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "02bc73dd3ad0ce75dab712d33b00edefc58de0dec1a7877810514467d6d1aa65"
+      "sha256": "07f09a97ae778d4a631d014c119a9df75d834af22383a47e29d2d51e818a18fa"
     },
     {
       "file": "json-depth-bound.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "e67578bc55ecb3c0ba0ebc130ad0ff1f89bf568bc49693222305fd2925509a42"
+      "sha256": "53b54f433030a8de53ef8c948581d1563c455d5a1ab5a0067147b719b7e443eb"
     },
     {
       "file": "json-element-bound.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "a839fd94338e2b5517212f4e74fc2735fc9564c35c0551dbff91d1fe92814df7"
+      "sha256": "1096e9cca64012e5382b5a625b79fe0eff83c39c3ed8d82ae9693e504c68305c"
     },
     {
       "file": "newer-mapping-same-spec.json",
       "class": "positive",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "f27a500875ac73773756a9bb2b55224934e8f89c6b09122b6d9be0b07ff5d4f5"
+      "sha256": "f532331c9ca5e6284f05f6968fd53c828807c1b3c308452321a1a8bc90bd8fa3"
     },
     {
       "file": "newer-minor-unknown-kind.json",
       "class": "positive",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "8b1dd4479345547fd89c50b490dc5b00e61b39e231a2f90b9d273781ffa046aa"
+      "sha256": "d6e50f1d4dfc69a04cf1f7ece0208327cf5bd10f71ce0485697b38e5690f6b99"
     },
     {
       "file": "nine-hops.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "d1dfca921450e0044a27375eb2538d25e7df4d68cc328fff213da87ad0251a53"
+      "sha256": "1d6d94f0c3e4367af218bf534c2cf81c613ce17ea803afabfe98dbdaa9a74465"
     },
     {
       "file": "not-an-object.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "2a8649484824776f8d6e220ee4e2be870ce3ee4fae78f3d1fa97c59ad5a24b5a"
+      "sha256": "743bd5be74e378352bcb1b6f011c57c607397b3330e71cb5d9861d39b166e54c"
     },
     {
       "file": "numeric-token-bound.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "844521a19ca1d871fa7ef003878acf44ae9f4255383525f2ebe70b75ffa006f9"
+      "sha256": "1108538aba034a900120e4dd1727cb0edc7ecd829899ee45c865cd7c65f3fc36"
     },
     {
       "file": "output-budget-boundary.json",
       "class": "positive",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "0835baf56db541f20cf6880ee0824ff2226a27bdcdd361db53260d267dcd5bd9"
+      "sha256": "e3037e535a5a376ca5e70e2fc937a48dd2632beacdc13e32eaf71b0252d94551"
     },
     {
       "file": "output-budget-overflow.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "583e00d824706afaf68d1f641bdb401774653c03a0d7eba2c27a011679cf48ce"
+      "sha256": "2768814ee2f36d66b2020eac7b8c21594e92ab791c17469216a2ac106224aa1a"
     },
     {
       "file": "output-element-boundary.json",
       "class": "positive",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "ec469c7299b605411f5a6e1f3919aff5ffa3bf69e43645c2f95daaba8bd9ca41"
+      "sha256": "3ee8929dcc14e2c60be5331492363414433029a817db870cb3d9a227636989f0"
     },
     {
       "file": "output-element-overflow.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "fc043b326b402fb17b74815203b6a763593afedfa15c058cd4e8f6172a12d9b2"
+      "sha256": "604e226f893e124efc75f6a6f2976500e363bd1f439f923674a633e49ee3c353"
     },
     {
       "file": "oversized-datagram.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "5005a85cc6df0be297818e0227826770f33d7bc71f8d26b0f2342711292fb208"
+      "sha256": "995173646d3f400281f921d5ac1e57d0170f40b749a2795d21bc1de3230d14bd"
     },
     {
       "file": "oversized-stream.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "261dabee811220043f0b554b7cb0d89c502ebc4f4f0fafaeb51e075ec37eccb8"
+      "sha256": "713d07719cec342971025a4d12fb7752f1d58160013cf7b47824ceaadb0ae277"
     },
     {
       "file": "schema-missing-fields.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "392b869a024567d02a0eddc34d4edc2ff7770559b9a32b1e4d38b1b5b08b4308"
+      "sha256": "a9a0198b67d100e0bd80ee11395b60073cbfde16fd6c2051b82d76cd3d7ada69"
     },
     {
       "file": "stream-command-crlf.json",
       "class": "positive",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "6efefbcacee44646447c90a10ed766ad6a894c9aa3b36421e1a1b4dbf9df4a61"
+      "sha256": "9cb081c4b9c9c4e9db3f44eb7f52541c6d55a9b2b4413b9cd924eea4eb8e60d5"
     },
     {
       "file": "stream-decode-lf.json",
       "class": "positive",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "8fd774b4b7e01d0ffb3c06816a635a2c33b11605e03e0906979a0574e00c2e1d"
+      "sha256": "0739ea267deb25ff57026a4c2cf51c96c4c737703fdbd87b6fc64d73200a7b21"
     },
     {
       "file": "trailing-object.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "a21eb9d14b66c33020a26f9937a686ea22fdd805d3a84c7c90e95605b104f84f"
+      "sha256": "a45cf317dc80fb63c8f5b59874c2ab67544a851e9b0841930dbc4887d6336dab"
     },
     {
       "file": "two-hops.json",
       "class": "positive",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "606328f35c120edc77af822b6a542f5e1421ed1467fb54e17076bc9e5fa379c9"
+      "sha256": "c94d3d017a3062cb97e16d95d8bb6fc2e3228abef0480f991e9df5a493286ae3"
     },
     {
       "file": "unfinished-stream-record.json",
       "class": "negative",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "a5d9fad69bbcf6c4f973329a128cece41d1fca8bc427d89b2f4bd86cc11e24cb"
+      "sha256": "a460892b1e7efcba61153bf60d0b71291a713d656387d8699216c980780104cb"
     },
     {
       "file": "valid-unicode-surrogate-pair.json",
       "class": "positive",
-      "spec": "0.2.0",
+      "spec": "0.3.0",
       "family": "qgi",
       "mapping": 1,
-      "sha256": "40d0ceb47fa24dce9fc6f4c2328c0d3188724dd8f7f82a43301c03fa9875c483"
+      "sha256": "9586cf8925ee3a06e94799a318ea0dd676eb484a88e5f44bfe091af77fb27b6b"
     }
   ]
 }

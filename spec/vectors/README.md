@@ -1,9 +1,12 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-# QGI 0.2.0 conformance vectors
+# QGI 0.3.0 conformance vectors
 
 The [WSJT-X manifest](wsjtx/manifest.json) lists each WSJT-X vector's base specification version, family,
 mapping revision, class and SHA-256 of its complete file including the final newline. The manifest
-itself is not self-hashed. Its `source_sha256` identifies the pinned header in Annex B.
+itself is not self-hashed. WSJT-X revisions 2 and 3 are pinned to
+`v3.3.0-beta16` by tag, commit and tarball SHA-256 (Annex B.9).
+Revision 1 positive vectors remain unchanged; future-type probes use 19/20 now that
+17/18 are assigned, and the unsupported command revision probe uses 3. Its `source_sha256` identifies the pinned header in Annex B.
 
 Each vector is a JSON object with `spec`, `family`, `mapping`, `class`, `input` and `expected`.
 These wrapper objects are test instructions, not events; Annex F validates their positive event members.
@@ -112,8 +115,8 @@ is schema-checked, and producer strictness closes the N1MM whole-document view a
 family argument catalog recursively. Reader acceptance and strict-producer
 rejection of added radio/view/argument members are planted explicitly.
 
-The hypothetical 0.3.0 values exercise only the additions permitted by `QGI-GEN-0005`; they do not
-publish version 0.3.0 or add real WSJT-X message types. An unknown operation token remains a string;
+The hypothetical 0.4.0 values exercise only the additions permitted by `QGI-GEN-0005`; they do not
+publish version 0.4.0 or add real WSJT-X message types. An unknown operation token remains a string;
 its presence alone supplies no permission to act. Unknown fields are omitted from the reader's
 recognized view, while the original event remains available to the application. Mapping-revision
 vectors exercise a known kind with a new native type (`unavailable`), a known operation with

@@ -31,17 +31,17 @@ round trips, and strict JSON publication.
 
 | Crate | Range lower bound | License | Why |
 | --- | --- | --- | --- |
-| serde | 1.0.229 | MIT OR Apache-2.0 | Serialize native and neutral event models. |
+| serde | 1.0.230 | MIT OR Apache-2.0 | Serialize native and neutral event models. |
 | signal-hook | ~0.1.17 | MIT OR Apache-2.0 | Safe SIGINT/SIGTERM flags without native sources; old-line exception explained below. |
 | clap | 4.6.7 | MIT OR Apache-2.0 | CLI parsing and help, without its color feature. |
-| serde_json | 1.0.145 | MIT OR Apache-2.0 | Event values, bounded JSON, NDJSON, fixtures, and metadata; float_roundtrip, arbitrary_precision and raw_value in the library. |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 | Event values, bounded JSON, NDJSON, fixtures, and metadata; float_roundtrip, arbitrary_precision and raw_value in the library. |
 | toml | 1.1.8+spec-1.1.0 | MIT OR Apache-2.0 | Read manifests as TOML in xtask; no display feature. Requirement is `1.1.8`, which resolves this metadata-qualified release. |
 | syn | 3.0.9 | MIT OR Apache-2.0 | Parse actual crate-root attributes in xtask. |
 | proc-macro2 | 1.0.107 | MIT OR Apache-2.0 | Scan all Rust tokens, including disabled code, in xtask. |
 | cbindgen | =0.29.4 (exact tool pin) | MPL-2.0 | Reproducible C header generation and drift detection in xtask only. |
 | libfuzzer-sys | 0.4.13 | (MIT OR Apache-2.0) AND NCSA | Coverage-guided decoder fuzzing, developer tooling only. |
 | sha2-const-stable | 0.1.0 | MIT OR Apache-2.0 | SHA-256 manifest hashes in optional conformance tooling; no dependencies or native code. |
-| qso-graph-interop | 0.2.0 | GPL-3.0-or-later | Internal compatible-range path dependency of the CLI, FFI, and fuzz workspace. |
+| qso-graph-interop | 0.3.0 | GPL-3.0-or-later | Internal compatible-range path dependency of the CLI, FFI, and fuzz workspace. |
 
 ## Signal handler decision
 
@@ -121,11 +121,10 @@ were added. cargo-deny and cargo-audit are separate mechanical checks.
 | memchr | 2.8.3 | Unlicense OR MIT | Searches bytes while parsing JSON. | Not audited yet; exact exemption |
 | proc-macro2 | 1.0.107 | MIT OR Apache-2.0 | Rust token streams for derive macros and policy scans. | Not audited yet; exact exemption |
 | quote | 1.0.47 | MIT OR Apache-2.0 | Builds Rust token streams in derive macros. | Imported audits |
-| ryu | 1.0.23 | Apache-2.0 OR BSL-1.0 | Formats JSON floating-point values. | Not audited yet; exact exemption |
-| serde | 1.0.229 | MIT OR Apache-2.0 | Typed family and common-model serialization. | Not audited yet; exact exemption |
-| serde_core | 1.0.229 | MIT OR Apache-2.0 | Shared serialization traits and implementation. | Not audited yet; exact exemption |
-| serde_derive | 1.0.229 | MIT OR Apache-2.0 | Generates model serialization at build time. | Not audited yet; exact exemption |
-| serde_json | 1.0.145 | MIT OR Apache-2.0 | JSON lines in the CLI, fixtures in tests, metadata in xtask. | Not audited yet; exact exemption |
+| serde | 1.0.230 | MIT OR Apache-2.0 | Typed family and common-model serialization. | Not audited yet; exact exemption |
+| serde_core | 1.0.230 | MIT OR Apache-2.0 | Shared serialization traits and implementation. | Not audited yet; exact exemption |
+| serde_derive | 1.0.230 | MIT OR Apache-2.0 | Generates model serialization at build time. | Not audited yet; exact exemption |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 | JSON lines in the CLI, fixtures in tests, metadata in xtask. | Not audited yet; exact exemption |
 | serde_spanned | 1.1.3 | MIT OR Apache-2.0 | Manifest values with source spans in xtask. | Not audited yet; exact exemption |
 | sha2-const-stable | 0.1.0 | MIT OR Apache-2.0 | Optional conformance manifest hashing. | Local automated source review |
 | strsim | 0.11.1 | MIT | CLI typo suggestions. | Imported audits |
@@ -140,6 +139,11 @@ were added. cargo-deny and cargo-audit are separate mechanical checks.
 Signal registration adds the following Rust-only packages. OS FFI declarations in the exact
 libc, errno, windows-sys, and windows-link versions are explicitly admitted by policy; native
 sources and assembly remain forbidden. See [simulator validation](simulator-validation.md#dependency-boundary).
+
+`zmij` 1.0.23 is the one exception to the assembly rule. `serde_json` needs it from the versions that fix
+RUSTSEC-2026-0649, -0650 and -0659. Its assembly statements are comments with one register operand, used as
+compiler barriers; they emit no instructions. Policy admits only those exact forms in that exact version, and
+any other assembly still fails. The maintainer approved the exception on 2027-01-01.
 
 | Crate | Locked version | License | cargo-vet |
 | --- | --- | --- | --- |
@@ -220,6 +224,7 @@ when networking is restricted; it does not claim a fresh advisory fetch.
 | toml | 0.9.12+spec-1.1.0 | Not audited yet; exact tooling exemption. |
 | toml_datetime | 0.7.5+spec-1.1.0 | Not audited yet; exact tooling exemption. |
 | winnow | 0.7.15 | Not audited yet; exact tooling exemption. |
+| zmij | 1.0.23 | MIT | Formats JSON floating-point values. | Not audited yet; exact exemption |
 
 The system `cc` and `c++` commands compile only repository-owned test consumers. No
 native build crate or C runtime source is introduced into the shipped dependency graph.

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Annex H: PSK Reporter IPFIX, mapping revision 1
 
-This annex defines `pskreporter-ipfix` for specification 0.2.0: one RFC 7011 message
+This annex defines `pskreporter-ipfix` for specification 0.3.0: one RFC 7011 message
 per UDP datagram. Submission exports station identity, location, and reception data.
 The caller chooses the destination and authorizes disclosure (`QGI-GEN-0004`).
 The codec opens no sockets, schedules no transmissions, and suppresses no duplicates.

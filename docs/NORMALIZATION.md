@@ -43,7 +43,7 @@ hexadecimal digits, preserving sign and NaN payload (`QGI-SER-0003`). Every serd
 `float_roundtrip`. Downstream serde_json readers should do the same:
 
 ```toml
-serde_json = { version = "1.0.145", features = ["float_roundtrip"] }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
 ```
 
 `Binary64` is the neutral value type. The bounded JSON reader retains exact unknown numeric tokens

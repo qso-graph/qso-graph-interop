@@ -3,9 +3,35 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-01
+
+QG Interop reads the messages WSJT-X 3.3 adds, including received JTTY text.
+
+### Added
+
+- WSJT-X 3.3 support, pinned to the published `v3.3.0-beta16`: JTTYText (type 19), InhibitStatus
+  (type 17) and TxInhibit (type 18), as Annex B revisions 2 and 3. The simulator's `--mode JTTY`,
+  `--jtty-text` and `--inhibit-status` return, and `listen --human` shows JTTY text on one readable
+  line. 0.2.0-beta.1 carried the same wire layouts provisionally.
+- Specification 0.3.0 and its schema. The published 0.1.0 and 0.2.0 schemas are unchanged.
+- The JTTY guidance that WSJT-X's own protocol notes now give: a start time can be missing, a final
+  update can repeat, and message numbers start again when WSJT-X restarts.
+
 ### Changed
 
+- `QGI-WSJ-0002` lets the maintainer accept a published upstream pre-release as a final pin, recorded in
+  the annex. A provisional mapping still ships only in a beta. WSJT-X 3.3's general release will be
+  checked against this mapping.
+- The minimum `serde_json` is 1.0.157 and `serde` is 1.0.230. `serde_json` now formats numbers with `zmij`
+  instead of `ryu`.
 - The release build checks that `qg-interop --version` reports the version being released.
+
+### Security
+
+- **If you use the C library, update to 0.3.0.** In 0.2.0 a crafted `qgi` message could crash the program
+  that decoded it, through a stack overflow in `serde_json` (RUSTSEC-2026-0650). `serde_json` 1.0.157
+  fixes it, and the message is now refused as malformed.
+- The same update includes the fixes for RUSTSEC-2026-0649 and RUSTSEC-2026-0659.
 
 ## [0.2.0] - 2026-11-16
 

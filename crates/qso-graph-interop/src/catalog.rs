@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Annex A catalog, QGI-SPEC-001 0.2.0.
+// Annex A catalog, QGI-SPEC-001 0.3.0.
 #![forbid(unsafe_code)]
 type Shape = (
     &'static [(&'static str, &'static str)],
@@ -34,6 +34,9 @@ pub(super) fn catalog(name: &str) -> Option<Shape> {
         )),
         "decode" => Some((
             &[
+                ("message_id", "text"),
+                ("start", "instant"),
+                ("complete", "boolean"),
                 ("time_of_day", "time_of_day"),
                 ("time", "instant"),
                 ("snr_db", "integer"),
@@ -55,6 +58,13 @@ pub(super) fn catalog(name: &str) -> Option<Shape> {
         )),
         "radio_state" => Some((
             &[
+                ("inhibit_supported", "boolean"),
+                ("tx_inhibited", "boolean"),
+                ("source_station", "text"),
+                ("hold_rx", "integer"),
+                ("release_rx", "integer"),
+                ("expiries", "integer"),
+                ("invalid", "integer"),
                 ("dial_frequency_hz", "integer"),
                 ("rx_offset_hz", "integer"),
                 ("tx_offset_hz", "integer"),
@@ -174,6 +184,9 @@ pub(super) fn catalog(name: &str) -> Option<Shape> {
         )),
         "control" => Some((
             &[
+                ("controller_id", "text"),
+                ("ttl_ms", "integer"),
+                ("station", "text"),
                 ("radio", "radio"),
                 ("operation", "operation"),
                 ("window", "integer"),
